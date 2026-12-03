@@ -1,5 +1,19 @@
 {
   "permissions": {
+    "allow": [
+      "Edit(./src/components/**)",
+      "PowerShell(npm run test:*)",
+      "PowerShell(npm run lint:*)",
+      "PowerShell(npm run validate:*)",
+      "PowerShell(node .claude/skills/validate-component/scripts/check-component.mjs:*)",
+      "PowerShell(git status:*)",
+      "PowerShell(git diff:*)",
+      "PowerShell(git log:*)",
+      "PowerShell(git switch:*)",
+      "PowerShell(git pull:*)",
+      "PowerShell(git add:*)",
+      "PowerShell(git commit:*)"
+    ],
     "ask": [
       "Bash(git push:*)",
       "PowerShell(git push:*)"
@@ -9,6 +23,19 @@
       "PowerShell(gh pr merge:*)",
       "Bash(git push origin master:*)",
       "PowerShell(git push origin master:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|PowerShell|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/hooks/repo-guard.ps1\""
+          }
+        ]
+      }
     ]
   }
 }
