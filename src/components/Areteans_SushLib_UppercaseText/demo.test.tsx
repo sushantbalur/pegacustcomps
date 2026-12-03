@@ -21,14 +21,23 @@ test('converts typed text to uppercase without committing', () => {
   const storyArgs: Record<string, unknown> = { onTriggerFieldChange };
   render(<Base {...storyArgs} />);
   fireEvent.change(getInput(), { target: { value: 'abc-12x' } });
-  expect(getInput().value).toBe('ABCX');
+  expect(getInput().value).toBe('ABC-X');
   expect(onTriggerFieldChange).not.toHaveBeenCalled();
 });
 
-test('ignores numbers and special characters but keeps underscores', () => {
+test('ignores numbers and special characters but keeps underscores and hyphens', () => {
   render(<Base />);
-  fireEvent.change(getInput(), { target: { value: 'a1_b!c 2@' } });
-  expect(getInput().value).toBe('A_BC');
+  fireEvent.change(getInput(), { target: { value: 'a1_b!c-d 2@' } });
+  expect(getInput().value).toBe('A_BC-D');
+});
+
+test('commits a hyphenated value on blur', () => {
+  const onTriggerFieldChange = jest.fn();
+  const storyArgs: Record<string, unknown> = { onTriggerFieldChange };
+  render(<Base {...storyArgs} />);
+  fireEvent.change(getInput(), { target: { value: 'cust-ab' } });
+  fireEvent.blur(getInput());
+  expect(onTriggerFieldChange).toHaveBeenCalledWith('.ReferenceCode', 'CUST-AB');
 });
 
 test('commits the uppercase value on blur', () => {

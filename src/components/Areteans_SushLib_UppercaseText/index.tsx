@@ -16,8 +16,8 @@ interface StateProps {
   value: string;
 }
 
-// Only letters and underscore are allowed; anything else is dropped silently
-const DISALLOWED_CHARS = /[^\p{L}_]/gu;
+// Only letters, underscore and hyphen are allowed; anything else is dropped silently
+const DISALLOWED_CHARS = /[^\p{L}_-]/gu;
 
 const isTrue = (flag: unknown) => flag === true || flag === 'true';
 
