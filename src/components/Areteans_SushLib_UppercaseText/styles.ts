@@ -1,13 +1,13 @@
 import styled, { css } from 'styled-components';
 
-// Issue #2: the uppercase text input must have a red background.
+// The uppercase text input has a green background (white text contrast about 5:1, WCAG AA).
 // Cosmos Input has no background prop, so the input element is styled here.
 export default styled.div(() => {
   return css`
     margin: 0px 0;
 
     input {
-      background-color: #d91c29;
+      background-color: #1a7f37;
       color: #ffffff;
     }
 
