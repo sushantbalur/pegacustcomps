@@ -52,10 +52,10 @@ Ask "Approve this component contract?" and put the draft below it, one `- **Labe
 
 ## Git
 
-- Never commit to `master`; branch from the latest `master` as `feat/`, `fix/`, `chore/` or `docs/<short-description>`.
-- Conventional Commits (`<type>(<scope>): <subject>`); never commit secrets, `.env` files or `keys/`.
+- Never commit to `master`, and never commit secrets, `.env` files or `keys/`.
 - Never merge your own PR or approve PRs for human reviewers.
-- Ask first before changing `.github/workflows/`, repository permissions or branch protection. Full workflow: the `git-ops` skill.
+- Ask first before changing `.github/workflows/`, repository permissions or branch protection.
+- Branch names, commit format and PR workflow: the `git-ops` skill.
 
 ## Routing
 
