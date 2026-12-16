@@ -46,6 +46,21 @@
       "label": "Fields (Vehicle, Customer, Contact in this order)",
       "format": "CONTENTPICKER",
       "allowCreatingGroup": false
+    },
+    {
+      "format": "LABEL",
+      "label": "About",
+      "name": "PegaAboutLabel",
+      "variant": "h3"
+    },
+    {
+      "format": "LABEL",
+      "label": "Areteans_SushLib 1.0.0, Wed Dec 16 2026, 26.1.1-105720",
+      "name": "PegaAboutData",
+      "variant": "primary"
     }
-  ]
+  ],
+  "buildDate": "2026-12-16T09:18:54.645Z",
+  "infinityVersion": "26.1.1-105720",
+  "packageCosmosVersion": "9.5.5-8"
 }

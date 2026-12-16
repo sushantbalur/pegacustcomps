@@ -61,7 +61,7 @@
     },
     {
       "format": "LABEL",
-      "label": "Areteans_SushLib 1.0.0, Thu Dec 03 2026, 26.1.1-105720",
+      "label": "Areteans_SushLib 1.0.0, Wed Dec 16 2026, 26.1.1-105720",
       "name": "PegaAboutData",
       "variant": "primary"
     }
@@ -70,7 +70,7 @@
     "label": "@L Our Stars",
     "hideLabel": false
   },
-  "buildDate": "2026-12-03T08:39:34.677Z",
+  "buildDate": "2026-12-16T09:18:51.181Z",
   "infinityVersion": "26.1.1-105720",
   "packageCosmosVersion": "9.5.5-8"
 }
