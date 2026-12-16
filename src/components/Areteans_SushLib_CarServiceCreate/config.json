@@ -1,0 +1,51 @@
+{
+  "name": "Areteans_SushLib_CarServiceCreate",
+  "label": "Car Service Create",
+  "description": "Two-panel Create Car Service screen with progress panel and Vehicle, Customer, Contact cards",
+  "organization": "Areteans",
+  "version": "1.0.0",
+  "library": "SushLib",
+  "componentKey": "Areteans_SushLib_CarServiceCreate",
+  "type": "Template",
+  "subtype": "FORM",
+  "subtypeLabel": "FORM",
+  "icon": "DefaultForm.svg",
+  "properties": [
+    {
+      "format": "TEXT",
+      "name": "label",
+      "label": "Title",
+      "defaultValue": "Create Car Service"
+    },
+    {
+      "format": "TEXT",
+      "name": "vehicleDataPage",
+      "label": "Vehicle list data page",
+      "defaultValue": "D_VehicleList"
+    },
+    {
+      "format": "TEXT",
+      "name": "customerDataPage",
+      "label": "Customer list data page",
+      "defaultValue": "D_CustomerList"
+    },
+    {
+      "format": "TEXT",
+      "name": "contactDataPage",
+      "label": "Contact list data page (parameter CustomerID)",
+      "defaultValue": "D_CustomerContactList"
+    },
+    {
+      "format": "NUMBER",
+      "name": "maxResults",
+      "label": "Matches shown per list",
+      "defaultValue": 10
+    },
+    {
+      "name": "Fields",
+      "label": "Fields (Vehicle, Customer, Contact in this order)",
+      "format": "CONTENTPICKER",
+      "allowCreatingGroup": false
+    }
+  ]
+}
