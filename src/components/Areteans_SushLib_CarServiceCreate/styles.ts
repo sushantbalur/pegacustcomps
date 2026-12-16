@@ -29,8 +29,19 @@ export const HideAssignmentActions = createGlobalStyle`
   [role='dialog']:has(.${ROOT_CLASS}) {
     width: min(78rem, 95vw) !important;
     max-width: 95vw !important;
+    padding: 0 !important;
+    overflow: hidden !important;
   }
 
+  /* Let the frame fill the dialog edge to edge: drop the modal body padding on the
+     elements between the dialog and this component (ancestors only). */
+  [role='dialog']:has(.${ROOT_CLASS}) :has(.${ROOT_CLASS}) {
+    padding: 0 !important;
+  }
+
+  /* Modal header (title, Minimize modal, Close modal): duplicates our title and close button.
+     Our close button calls cancelCreateStageAssignment, so it stays the way out. */
+  [role='dialog']:has(.${ROOT_CLASS}) header,
   /* Modal action bar: the Cosmos Modal footer that holds Pega's buttons. */
   [role='dialog']:has(.${ROOT_CLASS}) footer,
   /* Inline assignment (no modal): the button row that follows the form body. */
@@ -374,7 +385,16 @@ export default styled.div(() => {
       width: 3.25rem;
       height: 3.25rem;
       border-radius: 0.9rem;
-      font-size: 1.4rem;
+    }
+
+    /* Frame icons: ~24 px at full strength of the tile colour. */
+    .tile svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      opacity: 1;
+      fill: currentColor;
+      stroke: currentColor;
+      stroke-width: 0.5px;
     }
 
     .tile-vehicle {
@@ -552,9 +572,18 @@ export default styled.div(() => {
       background: #f5f2ff;
     }
 
+    /* Left-aligned, stacked under the subtitle column (tile 3.25rem + gap 1rem). */
     .chips {
-      justify-items: start;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       padding-inline-start: 4.25rem;
+      text-align: start;
+    }
+
+    .chips .chip-person {
+      margin: 0;
+      align-self: flex-start;
     }
 
     .chip-person {
