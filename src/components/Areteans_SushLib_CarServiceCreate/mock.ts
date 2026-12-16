@@ -1,4 +1,4 @@
-// Sample data for stories and tests (fictitious values).
+// Sample data for stories and tests, taken from the Sprint2 UI frame (fictitious values).
 export const configProps = {
   label: 'Create Car Service',
   vehicleDataPage: 'D_VehicleList',
@@ -22,8 +22,14 @@ export const vehicleRows = [
 ];
 
 export const customerRows = [
-  { CustomerID: 'C-1', pyFullName: 'Alex Morgan' },
-  { CustomerID: 'C-2', pyFullName: 'Sam Lee' },
+  { CustomerID: 'C-1', pyFullName: 'Takeshi Kobayashi' },
+  { CustomerID: 'C-2', pyFullName: 'Aiko Watanabe' },
 ];
 
-export const contactRows = [{ pyGUID: 'G-1', pyFullName: 'Jordan Park' }];
+// D_CustomerContactList returns the name in FullName.
+export const contactRows = [
+  { pyGUID: 'G-1', FullName: 'Hiroshi Tanaka' },
+  { pyGUID: 'G-2', FullName: 'Yuki Yamamoto' },
+  { pyGUID: 'G-3', FullName: 'Kenji Nakamura' },
+  { pyGUID: 'G-4', FullName: 'Sakura Suzuki' },
+];

@@ -1,28 +1,20 @@
 ﻿import { isValidElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode, RefObject } from 'react';
-import {
-  Avatar,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  FieldValueList,
-  Flex,
-  Grid,
-  Input,
-  KeyboardShortcut,
-  Progress,
-  RadioCheck,
-  RadioCheckGroup,
-  Status,
-  Text,
-  withConfiguration,
-} from '@pega/cosmos-react-core';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { Button, FieldValueList, Flex, Icon, Progress, Text, registerIcon, withConfiguration } from '@pega/cosmos-react-core';
+import * as arrowRightIcon from '@pega/cosmos-react-core/lib/components/Icon/icons/arrow-right.icon';
+import * as carIcon from '@pega/cosmos-react-core/lib/components/Icon/icons/car.icon';
+import * as checkIcon from '@pega/cosmos-react-core/lib/components/Icon/icons/check.icon';
+import * as phoneIcon from '@pega/cosmos-react-core/lib/components/Icon/icons/phone.icon';
+import * as searchIcon from '@pega/cosmos-react-core/lib/components/Icon/icons/search.icon';
+import * as timesIcon from '@pega/cosmos-react-core/lib/components/Icon/icons/times.icon';
+import * as userIcon from '@pega/cosmos-react-core/lib/components/Icon/icons/user.icon';
 
 import type { PConnFieldProps } from '../shared/PConnProps';
 import '../shared/create-nonce';
-import { filterOptions, siblingPath, toMax, toOptions, toPropertyPath, type Option } from './utils';
-import StyledAreteansSushLibCarServiceCreateWrapper, { CarIllustration, ProgressRing } from './styles';
+import { filterOptions, initials, siblingPath, splitTitle, toMax, toOptions, toPropertyPath, type Option } from './utils';
+import StyledAreteansSushLibCarServiceCreateWrapper, { HideAssignmentActions, ROOT_CLASS } from './styles';
+
+registerIcon(arrowRightIcon, carIcon, checkIcon, phoneIcon, searchIcon, timesIcon, userIcon);
 
 interface AreteansSushLibCarServiceCreateProps extends PConnFieldProps {
   children: any;
@@ -41,6 +33,8 @@ interface ListState {
 
 const PAGING = { paging: { pageNumber: 1, pageSize: 500 } };
 const EMPTY: ListState = { status: 'loading', options: [] };
+const RING_R = 26;
+const RING_C = 2 * Math.PI * RING_R;
 
 /** Localizes a string through the platform; falls back to the English text. */
 const t = (text: string, localeReference?: string): string =>
@@ -50,10 +44,11 @@ const fill = (text: string, ...args: (string | number)[]): string =>
   args.reduce<string>((acc, arg, i) => acc.replace(`{${i}}`, String(arg)), text);
 
 /** Loads a list once and filters on the client (the data pages are not queryable). */
-function useList(dataPage: string | undefined, context: string, params: Record<string, string> | null, idField: string) {
+function useList(dataPage: string | undefined, context: string, params: Record<string, string> | null, idField: string, nameFields: string[]) {
   const [state, setState] = useState<ListState>(EMPTY);
   const [attempt, setAttempt] = useState(0);
   const paramsKey = JSON.stringify(params);
+  const namesKey = nameFields.join(',');
   const enabled = params !== null;
   const paramsRef = useRef(params);
   paramsRef.current = params;
@@ -69,7 +64,7 @@ function useList(dataPage: string | undefined, context: string, params: Record<s
     PCore.getDataApiUtils()
       .getData(dataPage, payload, context)
       .then((response: unknown) => {
-        if (isMounted) setState({ status: 'ready', options: toOptions(response, idField, 'pyFullName') });
+        if (isMounted) setState({ status: 'ready', options: toOptions(response, idField, namesKey.split(',')) });
       })
       .catch(() => {
         if (isMounted) setState({ status: 'error', options: [] });
@@ -77,10 +72,26 @@ function useList(dataPage: string | undefined, context: string, params: Record<s
     return () => {
       isMounted = false;
     };
-  }, [dataPage, context, paramsKey, enabled, idField, attempt]);
+  }, [dataPage, context, paramsKey, enabled, idField, namesKey, attempt]);
 
   return { ...state, retry: () => setAttempt((n) => n + 1) };
 }
+
+/** Decorative car from the frame: body, cabin windows, wheels with hubs, lights, speed lines and shadow. */
+const CarArt = () => (
+  <svg className='car' viewBox='0 0 240 80' aria-hidden='true' focusable='false'>
+    <ellipse className='shadow' cx='130' cy='74' rx='100' ry='4' />
+    <path className='speed' d='M8 30h22M2 40h24M10 50h16' />
+    <path className='body' d='M40 46 Q42 36 60 34 L88 32 Q104 14 130 13 Q156 13 170 30 L206 36 Q220 39 222 50 L222 62 L40 62 Z' />
+    <path className='window' d='M96 31 Q108 19 126 18 L126 31 Z M132 18 Q152 18 162 31 L132 31 Z' />
+    <rect className='tail' x='38' y='44' width='9' height='4' rx='2' />
+    <rect className='head' x='210' y='42' width='12' height='5' rx='2.5' />
+    <circle className='wheel' cx='80' cy='62' r='12' />
+    <circle className='hub' cx='80' cy='62' r='5' />
+    <circle className='wheel' cx='184' cy='62' r='12' />
+    <circle className='hub' cx='184' cy='62' r='5' />
+  </svg>
+);
 
 function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateProps) {
   const {
@@ -105,8 +116,7 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
   // The Fields region holds the three ObjectReference children in the order Vehicle, Customer, Contact.
   const fields = useMemo(() => {
     const regions = [children].flat(Infinity).filter(isValidElement) as any[];
-    const region =
-      regions.find((r) => r.props.getPConnect().getRawMetadata()?.name === 'Fields') ?? regions[0];
+    const region = regions.find((r) => r.props.getPConnect().getRawMetadata()?.name === 'Fields') ?? regions[0];
     const kids = region ? region.props.getPConnect().getChildren() ?? [] : [];
     return kids.slice(0, 3).map((kid: any) => {
       const child = kid.getPConnect();
@@ -135,13 +145,13 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
   const [submitError, setSubmitError] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlightRef = useRef(false);
-  const vehicleRef = useRef<HTMLElement>(null);
-  const customerRef = useRef<HTMLElement>(null);
+  const vinInputRef = useRef<HTMLInputElement>(null);
+  const customerCardRef = useRef<HTMLDivElement>(null);
 
-  const vehicles = useList(vehicleDataPage, context, {}, 'VehicleIdentificationNumber');
-  const customers = useList(customerDataPage, context, {}, 'CustomerID');
+  const vehicles = useList(vehicleDataPage, context, {}, 'VehicleIdentificationNumber', ['pyFullName']);
+  const customers = useList(customerDataPage, context, {}, 'CustomerID', ['pyFullName', 'FullName']);
   const contactParams = selected.customer ? { CustomerID: selected.customer.id } : null;
-  const contacts = useList(contactDataPage, context, contactParams, 'pyGUID');
+  const contacts = useList(contactDataPage, context, contactParams, 'pyGUID', ['FullName', 'pyFullName']);
 
   const vinMatches = useMemo(() => filterOptions(vehicles.options, vinQuery), [vehicles.options, vinQuery]);
   const customerMatches = useMemo(() => filterOptions(customers.options, customerQuery), [customers.options, customerQuery]);
@@ -168,8 +178,9 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
     if (k === 'customer') setChangingCustomer(false);
   };
 
+  const toggle = (k: Key, option: Option) => choose(k, selected[k]?.id === option.id ? null : option);
+
   const done = (selected.vehicle ? 1 : 0) + (selected.customer ? 1 : 0);
-  const progressText = fill(L('{0} of {1} required fields done'), done, 2);
 
   const submit = () => {
     if (inFlightRef.current) return;
@@ -183,7 +194,11 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
     });
     setErrors(missing);
     if (missing.vehicle || missing.customer) {
-      (missing.vehicle ? vehicleRef : customerRef).current?.querySelector('input')?.focus();
+      if (missing.vehicle) vinInputRef.current?.focus();
+      else {
+        setChangingCustomer(true);
+        customerCardRef.current?.querySelector('input')?.focus();
+      }
       return;
     }
     inFlightRef.current = true;
@@ -228,36 +243,33 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
     return null;
   };
 
-  const optionGroup = (k: Key, groupLabel: string, options: Option[], groupRef?: RefObject<HTMLElement>, avatar = false) => (
-    <RadioCheckGroup
-      ref={groupRef}
-      label={groupLabel}
-      labelHidden
-      name={`${context}-${k}`}
-      variant='card'
-      required={k !== 'contact'}
-      status={errors[k] ? 'error' : undefined}
-      info={errors[k]}
-      onClear={selected[k] ? () => choose(k, null) : undefined}
-    >
-      {options.map((o) => (
-        <RadioCheck
-          key={o.id}
-          type='radio'
-          value={o.id}
-          checked={selected[k]?.id === o.id}
-          onChange={() => choose(k, o)}
-          aria-label={k === 'vehicle' ? fill(L('VIN {0}'), o.id) : o.name}
-          label={
-            <Flex container={{ alignItems: 'center', gap: 1 }}>
-              {avatar ? <Avatar name={o.name} size='s' /> : <Status variant='info'>{L('VIN')}</Status>}
-              <Text className={k === 'vehicle' ? 'mono' : undefined}>{o.name}</Text>
-              {selected[k]?.id === o.id && <Status variant='success'>{L('Selected')}</Status>}
-            </Flex>
-          }
-        />
-      ))}
-    </RadioCheckGroup>
+  const errorText = (k: Key) =>
+    errors[k] ? (
+      <Text status='error' role='alert'>
+        {errors[k]}
+      </Text>
+    ) : null;
+
+  const cardHead = (kind: Key, cardLabel: string, sub: string, required: boolean, check = false) => (
+    <div className='card-head'>
+      <span className={`tile tile-${kind}`} aria-hidden='true'>
+        <Icon name={{ vehicle: 'car', customer: 'user', contact: 'phone' }[kind]} />
+      </span>
+      <span className='card-titles'>
+        <span className='card-label'>
+          {cardLabel}
+          {required ? (
+            <span className='req' aria-hidden='true'>
+              {' *'}
+            </span>
+          ) : (
+            <span className='opt'>{` · ${L('optional')}`}</span>
+          )}
+        </span>
+        <span className={sub ? 'card-sub' : 'card-sub is-placeholder'}>{sub}</span>
+      </span>
+      {check && <Icon name='check' className='ok' aria-label={L('Selected')} />}
+    </div>
   );
 
   const vehicleLabel = vehicleField?.label || L('Vehicle');
@@ -286,135 +298,181 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
     );
   }
 
+  const [titleLight, titleBold] = splitTitle(L(label));
   const checklist: { k: Key; text: string; optional?: boolean }[] = [
     { k: 'vehicle', text: vehicleLabel },
     { k: 'customer', text: customerLabel },
     { k: 'contact', text: contactLabel, optional: true },
   ];
+  const showCustomerPicker = !selected.customer || changingCustomer;
 
   return (
-    <StyledAreteansSushLibCarServiceCreateWrapper>
+    <StyledAreteansSushLibCarServiceCreateWrapper className={ROOT_CLASS}>
+      <HideAssignmentActions />
       {/* Keyboard shortcuts apply while focus is inside the screen. */}
       <div className='frame' onKeyDown={onKeyDown}>
-        <Flex className='panel' container={{ direction: 'column', gap: 2 }}>
+        <div className='panel'>
           <span className='chip'>{L('New request')}</span>
-          <Text variant='h2' as='h2'>
-            {L(label)}
-          </Text>
-          <Text>{L('Pick the vehicle by VIN, then link the customer and a contact person.')}</Text>
-          <Flex container={{ alignItems: 'center', gap: 2 }}>
-            <ProgressRing $value={done / 2} aria-hidden='true' />
-            <Text aria-live='polite'>{progressText}</Text>
-          </Flex>
+          <h2 className='title'>
+            {titleLight && <span className='title-light'>{titleLight}</span>} <span className='title-bold'>{titleBold}</span>
+          </h2>
+          <p className='help'>{L('Pick the vehicle by VIN, then link the customer and a contact person.')}</p>
+          <div className='progress'>
+            <svg className='ring' viewBox='0 0 64 64' aria-hidden='true' focusable='false'>
+              <circle className='ring-track' cx='32' cy='32' r={RING_R} />
+              <circle className='ring-value' cx='32' cy='32' r={RING_R} strokeDasharray={`${(RING_C * done) / 2} ${RING_C}`} />
+            </svg>
+            <span aria-live='polite' aria-atomic='true'>
+              <span className='progress-count'>{fill(L('{0} of {1}'), done, 2)}</span>{' '}
+              <span className='progress-text'>{L('required fields done')}</span>
+            </span>
+          </div>
           <ol className='checklist'>
             {checklist.map(({ k, text, optional }, i) => (
               <li key={k} className={selected[k] ? 'is-done' : undefined}>
                 <span className='step' aria-hidden='true'>
-                  {selected[k] ? 'âœ“' : i + 1}
+                  {selected[k] ? <Icon name='check' /> : i + 1}
                 </span>
-                <span>
-                  <Text>{text}</Text>
-                  <Text className='sub'>
-                    {selected[k]?.name || (optional ? L('Optional') : L('Not selected'))}
-                  </Text>
+                <span className='step-text'>
+                  <span className='step-label'>{text}</span>
+                  {(selected[k] || optional) && <span className='step-value'>{selected[k]?.name || L('Optional')}</span>}
                 </span>
               </li>
             ))}
           </ol>
-          <CarIllustration aria-hidden='true' viewBox='0 0 200 60'>
-            <path className='body' d='M20 40 L45 22 Q100 8 150 22 L185 32 Q190 40 185 44 L20 44 Z' />
-            <circle className='wheel' cx='55' cy='45' r='9' />
-            <circle className='wheel' cx='150' cy='45' r='9' />
-          </CarIllustration>
-        </Flex>
+          <CarArt />
+        </div>
 
-        <Flex className='main' container={{ direction: 'column', gap: 2 }}>
-          <Flex container={{ justify: 'between', alignItems: 'center' }}>
-            <Text variant='secondary'>{L('Workshop / Services / New')}</Text>
-            <Button variant='secondary' compact onClick={cancel} aria-label={L('Close without creating')}>
-              {'âœ•'}
-            </Button>
-          </Flex>
+        <div className='main'>
+          <div className='topbar'>
+            <nav aria-label={L('Breadcrumb')} className='crumbs'>
+              {L('Workshop')} / {L('Services')} / <strong>{L('New')}</strong>
+            </nav>
+            <button type='button' className='icon-btn' onClick={cancel} aria-label={L('Close without creating')}>
+              <Icon name='times' />
+            </button>
+          </div>
 
-          <Grid container={{ cols: 'repeat(auto-fit, minmax(min(100%, 18rem), 1fr))', gap: 2 }}>
-            <Card>
-              <CardHeader>
-                <Text variant='h3' as='h3'>
-                  {vehicleLabel} *
-                </Text>
-              </CardHeader>
-              <CardContent>
-                <Flex container={{ direction: 'column', gap: 1 }}>
-                  <Flex container={{ alignItems: 'end', gap: 1 }}>
-                    <Input
-                      label={L('Search by VIN')}
-                      placeholder={L('Type a VIN')}
-                      value={vinQuery}
-                      onChange={(e) => setVinQuery(e.target.value)}
-                    />
-                    {vehicles.status === 'ready' && (
-                      <Status variant='info' aria-live='polite'>
-                        {fill(L(vinMatches.length === 1 ? '{0} vehicle' : '{0} vehicles'), vinMatches.length)}
-                      </Status>
-                    )}
-                  </Flex>
-                  {listState(vehicles, vinMatches, L('No vehicles match this VIN.'))}
-                  {optionGroup('vehicle', vehicleLabel, vinMatches.slice(0, max), vehicleRef)}
-                </Flex>
-              </CardContent>
-            </Card>
+          <div className='cards'>
+            <section className={`card card-vehicle${errors.vehicle ? ' has-error' : ''}`} aria-label={vehicleLabel}>
+              {cardHead('vehicle', vehicleLabel, L('Search by VIN'), true)}
+              <label className='search'>
+                <Icon name='search' />
+                <input
+                  ref={vinInputRef}
+                  aria-label={L('Search by VIN')}
+                  placeholder={L('Type a VIN…')}
+                  value={vinQuery}
+                  onChange={(e) => setVinQuery(e.target.value)}
+                />
+                {vehicles.status === 'ready' && (
+                  <span className='count' aria-live='polite'>
+                    {fill(L(vinMatches.length === 1 ? '{0} vehicle' : '{0} vehicles'), vinMatches.length)}
+                  </span>
+                )}
+              </label>
+              {errorText('vehicle')}
+              {listState(vehicles, vinMatches, L('No vehicles match this VIN.'))}
+              <div className='vin-list' role='radiogroup' aria-label={vehicleLabel} aria-required='true'>
+                {vinMatches.slice(0, max).map((o) => {
+                  const on = selected.vehicle?.id === o.id;
+                  return (
+                    <button
+                      key={o.id}
+                      type='button'
+                      role='radio'
+                      aria-checked={on}
+                      aria-label={fill(L('VIN {0}'), o.id)}
+                      className={on ? 'vin is-on' : 'vin'}
+                      onClick={() => toggle('vehicle', o)}
+                    >
+                      <span className='vin-tag'>{L('VIN')}</span>
+                      <span className='vin-code'>{o.name}</span>
+                      {on && <Icon name='check' className='ok' />}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
 
-            <Flex container={{ direction: 'column', gap: 2 }}>
-              <Card>
-                <CardHeader>
-                  <Text variant='h3' as='h3'>
-                    {customerLabel} *
-                  </Text>
-                </CardHeader>
-                <CardContent>
-                  {selected.customer && !changingCustomer ? (
-                    <Flex container={{ alignItems: 'center', gap: 1, justify: 'between' }}>
-                      <Flex container={{ alignItems: 'center', gap: 1 }}>
-                        <Text>{selected.customer.name}</Text>
-                        <Status variant='success'>{L('Selected')}</Status>
-                      </Flex>
-                      <Button variant='secondary' compact onClick={() => setChangingCustomer(true)}>
-                        {L('Change')}
-                      </Button>
-                    </Flex>
-                  ) : (
-                    <Flex container={{ direction: 'column', gap: 1 }}>
-                      <Input
-                        label={L('Search customers')}
+            <div className='side'>
+              <section ref={customerCardRef} className={`card${errors.customer ? ' has-error' : ''}`} aria-label={customerLabel}>
+                {showCustomerPicker ? (
+                  <>
+                    {cardHead('customer', customerLabel, selected.customer?.name || L('Select customer…'), true)}
+                    <label className='search'>
+                      <Icon name='search' />
+                      <input
+                        aria-label={L('Search customers')}
+                        placeholder={L('Type a name…')}
                         value={customerQuery}
                         onChange={(e) => setCustomerQuery(e.target.value)}
                       />
-                      {listState(customers, customerMatches, L('No customers match.'))}
-                      {optionGroup('customer', customerLabel, customerMatches.slice(0, max), customerRef)}
-                    </Flex>
-                  )}
-                </CardContent>
-              </Card>
+                    </label>
+                    {errorText('customer')}
+                    {listState(customers, customerMatches, L('No customers match.'))}
+                    <div className='option-list' role='radiogroup' aria-label={customerLabel} aria-required='true'>
+                      {customerMatches.slice(0, max).map((o) => (
+                        <button
+                          key={o.id}
+                          type='button'
+                          role='radio'
+                          aria-checked={selected.customer?.id === o.id}
+                          className='option'
+                          onClick={() => choose('customer', o)}
+                        >
+                          {o.name}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <button
+                    type='button'
+                    className='card-button'
+                    onClick={() => setChangingCustomer(true)}
+                    aria-label={fill(L('{0}: {1}. Change'), customerLabel, selected.customer?.name ?? '')}
+                  >
+                    {cardHead('customer', customerLabel, selected.customer?.name ?? '', true, true)}
+                  </button>
+                )}
+              </section>
 
-              <Card>
-                <CardHeader>
-                  <Text variant='h3' as='h3'>
-                    {fill(L('{0} (optional)'), contactLabel)}
+              <section className='card card-contact' aria-label={contactLabel}>
+                {cardHead('contact', contactLabel, selected.contact?.name || L('Select contact…'), false)}
+                {selected.customer ? (
+                  <>
+                    {listState(contacts, contacts.options, L('This customer has no contacts. The primary contact is used.'))}
+                    <div className='chips' role='radiogroup' aria-label={contactLabel}>
+                      {contacts.options.map((o, i) => {
+                        const on = selected.contact?.id === o.id;
+                        return (
+                          <button
+                            key={o.id}
+                            type='button'
+                            role='radio'
+                            aria-checked={on}
+                            aria-label={o.name}
+                            className={on ? 'chip-person is-on' : 'chip-person'}
+                            onClick={() => toggle('contact', o)}
+                          >
+                            <span className={`initials tone-${i % 4}`} aria-hidden='true'>
+                              {initials(o.name)}
+                            </span>
+                            <span>{o.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <Text variant='secondary' className='hint'>
+                    {L('Choose a customer first.')}
                   </Text>
-                </CardHeader>
-                <CardContent>
-                  {selected.customer ? (
-                    <Flex container={{ direction: 'column', gap: 1 }}>
-                      {listState(contacts, contacts.options, L('This customer has no contacts. The primary contact is used.'))}
-                      {optionGroup('contact', contactLabel, contacts.options, undefined, true)}
-                    </Flex>
-                  ) : (
-                    <Text variant='secondary'>{L('Choose a customer first.')}</Text>
-                  )}
-                </CardContent>
-              </Card>
-            </Flex>
-          </Grid>
+                )}
+              </section>
+            </div>
+          </div>
 
           {submitError && (
             <Text status='error' role='alert'>
@@ -422,23 +480,24 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
             </Text>
           )}
 
-          <Flex container={{ justify: 'between', alignItems: 'center', gap: 2, wrap: 'wrap' }}>
-            <Flex container={{ alignItems: 'center', gap: 1 }}>
-              <KeyboardShortcut keyBinding='ctrl+enter' />
-              <Text variant='secondary'>{L('submit')}</Text>
-              <KeyboardShortcut keyBinding='esc' />
-              <Text variant='secondary'>{L('cancel')}</Text>
-            </Flex>
-            <Flex container={{ gap: 1 }}>
-              <Button variant='secondary' onClick={cancel}>
-                {L('Cancel')}
-              </Button>
-              <Button variant='primary' onClick={submit} disabled={busy}>
-                {busy ? L('Creating') : L('Create service')}
-              </Button>
-            </Flex>
-          </Flex>
-        </Flex>
+          <div className='footer'>
+            <span className='keys'>
+              <kbd>Ctrl</kbd> + <kbd>Enter</kbd> {L('submit')} · <kbd>Esc</kbd> {L('cancel')}
+            </span>
+            <span className='actions'>
+              <button type='button' className='btn-cancel' onClick={cancel}>
+                <Icon name='times' />
+                <span>{L('Cancel')}</span>
+              </button>
+              <button type='button' className='btn-create' onClick={submit} disabled={busy}>
+                <span>{busy ? L('Creating') : L('Create service')}</span>
+                <span className='arrow' aria-hidden='true'>
+                  <Icon name='arrow-right' />
+                </span>
+              </button>
+            </span>
+          </div>
+        </div>
       </div>
     </StyledAreteansSushLibCarServiceCreateWrapper>
   );

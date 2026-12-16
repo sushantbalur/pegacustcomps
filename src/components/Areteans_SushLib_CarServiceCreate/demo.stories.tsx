@@ -102,7 +102,7 @@ export const Prefilled: Story = {
         values: {
           '.Vehicle.VehicleIdentificationNumber': 'KMHEC4A46EU547892',
           '.Customer.CustomerID': 'C-1',
-          '.Customer.pyFullName': 'Alex Morgan',
+          '.Customer.pyFullName': 'Takeshi Kobayashi',
         },
       })}
       {...args}
