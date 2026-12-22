@@ -133,6 +133,13 @@ Only the files DX Component Builder installed are removed, so your own skills, `
 
 <!-- ai-agents:end -->
 
+## Repo guard (Claude Code and GitHub Copilot CLI)
+
+`.claude/hooks/repo-guard.ps1` runs before file and shell tool calls. It blocks secrets (`keys/`, `.env*`), edits to generated folders and to protected branches, force pushes and PR merges, and asks before config changes, pushes, DX CLI commands that publish or scaffold, and dependency changes. It is registered once, in `.claude/settings.json`:
+
+- **Claude Code** runs it as is.
+- **GitHub Copilot CLI** reads the same hook from `.claude/settings.json`, but only after you trust the folder: answer "Yes" to the trust prompt the first time you run `copilot` here. Run `/env` to see the hooks it loaded.
+
 ## Latest Documentation
 
 Find the latest documentation on using **DX Component Builder** [here](https://docs.pega.com/bundle/constellation-dx-components/page/constellation-dx-components/custom-components/whats-new-constellation-dx-component-builder.html)

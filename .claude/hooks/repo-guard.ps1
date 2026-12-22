@@ -21,8 +21,10 @@
 
 .NOTES
   Register in this repo's .claude/settings.json and in any repo (or ~/.claude/settings.json)
-  that spawns agents working on this repo.
-  Input fields used: tool_name, tool_input (file_path / notebook_path / command), cwd.
+  that spawns agents working on this repo. GitHub Copilot CLI also runs it from
+  .claude/settings.json (once the folder is trusted), mapping its tools to Read, Edit and Bash.
+  Input fields used: tool_name, tool_input (file_path / notebook_path / path / command, or
+  Copilot's patch text for Edit), cwd.
 #>
 
 # Repo root = two folders up from this script (.claude\hooks\ -> repo). Trailing '\' removed
@@ -77,29 +79,46 @@ $in = $data.tool_input    # the tool's arguments
 # ---- 1. File tools ------------------------------------------------------------------------
 
 if ($tool -in @('Read', 'Edit', 'Write', 'NotebookEdit', 'MultiEdit')) {
-  # Notebook tools use notebook_path instead of file_path.
-  $path = $in.file_path
-  if (-not $path) { $path = $in.notebook_path }
+  # Claude Code sends file_path (notebook_path for notebooks); Copilot CLI sends path for reads
+  # and, for edits, the patch text itself, whose '*** Add/Update/Delete File:' and
+  # '*** Move to:' headers name every file it touches.
+  $paths = @()
+  if ($in -is [string]) {
+    $paths = [regex]::Matches($in, '(?m)^\*\*\* (?:(?:Add|Update|Delete) File|Move to): *(.+?)\s*$') |
+      ForEach-Object { $_.Groups[1].Value }
+  } else {
+    $paths = @($in.file_path, $in.notebook_path, $in.path) | Where-Object { $_ }
+  }
+  # Relative paths (Copilot patches may use them) are resolved against the session folder.
+  $base = if ($data.cwd) { [string]$data.cwd } else { $repo }
+  $paths = $paths | ForEach-Object { if ([IO.Path]::IsPathRooted($_)) { $_ } else { Join-Path $base $_ } }
   # Files outside this repo are not this hook's concern.
-  if (-not (Test-InRepo $path)) { exit 0 }
+  $paths = @($paths | Where-Object { Test-InRepo $_ })
+  if (-not $paths) { exit 0 }
 
-  # Repo-relative path with forward slashes (e.g. 'src/components/x/index.tsx'),
+  # Repo-relative paths with forward slashes (e.g. 'src/components/x/index.tsx'),
   # so the regexes below work whatever slash style the tool used.
-  $rel = ([IO.Path]::GetFullPath($path).Substring($repo.Length).TrimStart('\')) -replace '\\', '/'
+  $rels = $paths | ForEach-Object {
+    ([IO.Path]::GetFullPath($_).Substring($repo.Length).TrimStart('\')) -replace '\\', '/'
+  }
   # Every file tool except Read changes the file.
   $isWrite = $tool -ne 'Read'
 
   # Secrets: keys/ (local HTTPS cert and key) and any .env* file, in any folder.
   # Blocked for reading as well as writing.
-  if ($rel -match '^keys(/|$)' -or $rel -match '(^|/)\.env') {
-    Out-Decision 'deny' "Secrets ($rel) must not be read or written."
+  foreach ($rel in $rels) {
+    if ($rel -match '^keys(/|$)' -or $rel -match '(^|/)\.env') {
+      Out-Decision 'deny' "Secrets ($rel) must not be read or written."
+    }
   }
   # Every other read is allowed.
   if (-not $isWrite) { exit 0 }
 
   # Generated or installed folders: edits would be overwritten by the next build or install.
-  if ($rel -match '^(Areteans_SushLib|store|dist|lib|node_modules|coverage)(/|$)') {
-    Out-Decision 'deny' "$rel is generated output; change the source under src/components instead."
+  foreach ($rel in $rels) {
+    if ($rel -match '^(Areteans_SushLib|store|dist|lib|node_modules|coverage)(/|$)') {
+      Out-Decision 'deny' "$rel is generated output; change the source under src/components instead."
+    }
   }
 
   # Protected branches: work must happen on a feat/, fix/, chore/ or docs/ branch.
@@ -113,8 +132,10 @@ if ($tool -in @('Read', 'Edit', 'Write', 'NotebookEdit', 'MultiEdit')) {
 
   # Repo configuration (root config files, .github/ and .claude/, including this script):
   # allowed, but only after the user confirms.
-  if ($rel -match '^(package\.json|tasks\.config\.json|AGENTS\.md|CLAUDE\.md)$' -or $rel -match '^(\.github|\.claude)/') {
-    Out-Decision 'ask' "$rel is repo configuration; confirm this change."
+  foreach ($rel in $rels) {
+    if ($rel -match '^(package\.json|tasks\.config\.json|AGENTS\.md|CLAUDE\.md)$' -or $rel -match '^(\.github|\.claude)/') {
+      Out-Decision 'ask' "$rel is repo configuration; confirm this change."
+    }
   }
 
   # Any other write in the repo (e.g. src/components/**) proceeds to normal permissions.
