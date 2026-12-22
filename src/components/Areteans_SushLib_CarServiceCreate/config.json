@@ -55,7 +55,7 @@
     },
     {
       "format": "LABEL",
-      "label": "Areteans_SushLib 1.0.0, Wed Dec 16 2026, 26.1.1-105720",
+      "label": "Areteans_SushLib 1.0.0, Tue Dec 22 2026, 26.1.1-105720",
       "name": "PegaAboutData",
       "variant": "primary"
     }
@@ -63,7 +63,7 @@
   "defaultConfig": {
     "label": "@L CarServiceCreateTitle"
   },
-  "buildDate": "2026-12-16T13:56:55.732Z",
+  "buildDate": "2026-12-22T13:30:42.106Z",
   "infinityVersion": "26.1.1-105720",
   "packageCosmosVersion": "9.5.5-8"
 }
