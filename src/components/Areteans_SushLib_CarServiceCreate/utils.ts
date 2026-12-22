@@ -45,7 +45,7 @@ export const initials = (name: string): string => {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
-/** 'Create Car Service' -> ['Create', 'Car Service'] for the two-line title. */
+/** 'Localized title' -> ['Localized', 'title'] for the two-line title. */
 export const splitTitle = (title: string): [string, string] => {
   const i = title.indexOf(' ');
   return i < 0 ? ['', title] : [title.slice(0, i), title.slice(i + 1)];

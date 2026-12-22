@@ -1,6 +1,6 @@
 // Sample data for stories and tests, taken from the Sprint2 UI frame (fictitious values).
 export const configProps = {
-  label: 'Create Car Service',
+  label: 'Localized title',
   vehicleDataPage: 'D_VehicleList',
   customerDataPage: 'D_CustomerList',
   contactDataPage: 'D_CustomerContactList',
