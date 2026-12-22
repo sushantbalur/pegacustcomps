@@ -1,7 +1,7 @@
 {
   "name": "Areteans_SushLib_CarServiceCreate",
   "label": "Car Service Create",
-  "description": "Two-panel Create Car Service screen with progress panel and Vehicle, Customer, Contact cards",
+  "description": "Two-panel create screen with a localized title, progress panel and Vehicle, Customer, Contact cards",
   "organization": "Areteans",
   "version": "1.0.0",
   "library": "SushLib",
@@ -15,7 +15,7 @@
       "format": "TEXT",
       "name": "label",
       "label": "Title",
-      "defaultValue": "Create Car Service"
+      "defaultValue": ""
     },
     {
       "format": "TEXT",
@@ -60,6 +60,9 @@
       "variant": "primary"
     }
   ],
+  "defaultConfig": {
+    "label": "@L CarServiceCreateTitle"
+  },
   "buildDate": "2026-12-16T13:56:55.732Z",
   "infinityVersion": "26.1.1-105720",
   "packageCosmosVersion": "9.5.5-8"

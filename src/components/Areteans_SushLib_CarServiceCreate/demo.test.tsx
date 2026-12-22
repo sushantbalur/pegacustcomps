@@ -17,7 +17,7 @@ beforeEach(() => {
 test('AC1: shows both panels, breadcrumb, two-line title and nothing selected', async () => {
   const { container } = render(<BaseAreteansSushLibCarServiceCreate />);
   expect(await screen.findByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Workshop / Services / New');
-  expect(screen.getByRole('heading', { name: 'Create Car Service' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Localized title' })).toBeVisible();
   expect(screen.getByText('0 of 2')).toBeVisible();
   expect(await screen.findByRole('radio', { name: 'VIN KMHEC4A46EU547892' })).toHaveAttribute('aria-checked', 'false');
   expect(screen.getByText('Choose a customer first.')).toBeVisible();
@@ -67,11 +67,11 @@ test('changing the customer clears the contact', async () => {
   expect(called('updateFieldValue').map((c) => c.args)).toContainEqual(['.Contact.pyGUID', '']);
 });
 
-test('AC6: submit with missing fields shows required messages and does not submit', async () => {
+test('AC6: submit with missing fields shows the exact portal validation messages', async () => {
   render(<BaseAreteansSushLibCarServiceCreate />);
   fireEvent.click(await screen.findByRole('button', { name: 'Create service' }));
-  expect(screen.getByText('Vehicle: Value cannot be blank')).toBeVisible();
-  expect(screen.getByText('Customer: Value cannot be blank')).toBeVisible();
+  expect(screen.getByText('Select a vehicle (VIN).')).toBeVisible();
+  expect(screen.getByText('Select a customer.')).toBeVisible();
   expect(called('finishAssignment')).toHaveLength(0);
 });
 
@@ -117,6 +117,6 @@ test('utils map, filter, clamp, initials and title', () => {
   expect(toMax('3')).toBe(3);
   expect(initials('Hiroshi Tanaka')).toBe('HT');
   expect(initials('Cher')).toBe('CH');
-  expect(splitTitle('Create Car Service')).toEqual(['Create', 'Car Service']);
+  expect(splitTitle('Localized title')).toEqual(['Localized', 'title']);
   expect(splitTitle('Service')).toEqual(['', 'Service']);
 });

@@ -97,7 +97,7 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
   const {
     children,
     getPConnect,
-    label = 'Create Car Service',
+    label = '',
     readOnly,
     displayMode,
     vehicleDataPage = 'D_VehicleList',
@@ -187,9 +187,7 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
     const missing: Partial<Record<Key, string>> = {};
     (['vehicle', 'customer'] as Key[]).forEach((k) => {
       if (!selected[k]) {
-        const field = k === 'vehicle' ? vehicleField : customerField;
-        const result = field?.pConn.getValidationApi().validate('', field.path);
-        missing[k] = result?.message || fill(L('{0} is required'), field?.label || L(k === 'vehicle' ? 'Vehicle' : 'Customer'));
+        missing[k] = k === 'vehicle' ? L('Select a vehicle (VIN).') : L('Select a customer.');
       }
     });
     setErrors(missing);
@@ -298,7 +296,8 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
     );
   }
 
-  const [titleLight, titleBold] = splitTitle(L(label));
+  const resolvedTitle = String(label).trim();
+  const [titleLight, titleBold] = splitTitle(resolvedTitle);
   const checklist: { k: Key; text: string; optional?: boolean }[] = [
     { k: 'vehicle', text: vehicleLabel },
     { k: 'customer', text: customerLabel },
@@ -313,8 +312,15 @@ function AreteansSushLibCarServiceCreate(props: AreteansSushLibCarServiceCreateP
       <div className='frame' onKeyDown={onKeyDown}>
         <div className='panel'>
           <span className='chip'>{L('New request')}</span>
-          <h2 className='title'>
-            {titleLight && <span className='title-light'>{titleLight}</span>} <span className='title-bold'>{titleBold}</span>
+          <h2 className='title' aria-label={resolvedTitle}>
+            {titleLight ? (
+              <>
+                <span className='title-light'>{titleLight}</span>{' '}
+                <span className='title-bold'>{titleBold}</span>
+              </>
+            ) : (
+              <span className='title-bold'>{titleBold}</span>
+            )}
           </h2>
           <p className='help'>{L('Pick the vehicle by VIN, then link the customer and a contact person.')}</p>
           <div className='progress'>
